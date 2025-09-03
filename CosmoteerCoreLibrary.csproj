@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <DestinationFolder>G:\SteamLibrary\steamapps\common\Cosmoteer\Bin\BepInEx\plugins\</DestinationFolder>
+        <GameFolder>G:\SteamLibrary\steamapps\common\Cosmoteer\Bin\</GameFolder>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.NET.CoreCLR" Version="6.0.0-be.738"/>
+        <PackageReference Include="Krafs.Publicizer" Version="2.2.1"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="Exists($(GameFolder))">
+        <Reference Include="Cosmoteer">
+            <HintPath>$(GameFolder)Cosmoteer.dll</HintPath>
+        </Reference>
+        <Reference Include="HalflingCore">
+            <HintPath>$(GameFolder)HalflingCore.dll</HintPath>
+        </Reference>
+        <Publicize Include="Cosmoteer" IncludeCompilerGeneratedMembers="false"/>
+        <Publicize Include="HalflingCore" IncludeCompilerGeneratedMembers="false"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <_BundleItems Include="$(ProjectDir)Bundle\**\*.*"/>
+    </ItemGroup>
+
+    <Target Name="CopyDLLs" AfterTargets="Build" Condition="Exists($(DestinationFolder))">
+        <Message Text="Executing CopyDLLs task" Importance="High"/>
+
+        <Copy SourceFiles="$(TargetDir)$(ProjectName).dll;$(TargetDir)$(ProjectName).pdb" DestinationFolder="$(DestinationFolder)$(ProjectName)"/>
+        <Copy SourceFiles="@(_BundleItems)" DestinationFolder="$(DestinationFolder)$(ProjectName)\%(RecursiveDir)"/>
+
+        <Message Text="Copied build files" Importance="High"/>
+    </Target>
+</Project>
+
